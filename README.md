@@ -69,3 +69,16 @@ Tested on: Redmi Note 13 Pro (23090RA98G), Android 16 ??? installs, runs, connec
 
 Educational purposes only. Not affiliated with Supercell. See upstream project:
 https://github.com/Apexpowa/ACS
+
+## Server-side gameplay patches (this repo)
+
+| Feature | File | Why |
+|---|---|---|
+| 150-stage goblin campaign | `server/install-npc-campaign.sh` (+ `acs-overrides/`) | ACS always sent the tutorial map and the wrong NPC-attack packet (24113) ??? the map opened but troops could not be placed |
+| Multiplayer matchmaking | `server/seed-enemies.sh` | `getRandomPlayer` samples the `players` collection; with one account it logs *No enemies found!* and no enemy base is loaded |
+| Account saving | built into ACS | every logic command calls `player.save()`; verify with `db.players.findOne()` |
+
+## Diagnostics used here
+* `adb logcat -d -b crash` ??? the Android client crash (`libg.so` SIGSEGV / apache-http)
+* `adb logcat -c && adb shell am start -n com.supercell.clashofclans/.GameApp`
+* `journalctl -u acs -f` ??? every packet/command the server receives

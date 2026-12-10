@@ -50,3 +50,46 @@ journalctl -u acs -n 50        # look for 'Gotcha <id> packet!' lines
 ss -tlnp | grep 9339           # gateway listening on 0.0.0.0?
 # from outside: Test-NetConnection <ip> -Port 9339
 ```
+
+---
+
+# Single-player (goblin) campaign ??? 150 stages
+
+## Symptom A: every stage loads the same map
+`Logic/ClientHome.js` (case 1 / goblin) ignored the requested stage and always sent
+`Gamefiles/level/tutorial_npc.json`. Stages 2..150 therefore all looked like the tutorial.
+**Fix:** resolve the map through `Gamefiles/csv/npcs.csv` (row = npcId - 17000000, column
+`LevelFile`), see `Core/Npcs.js` + `acs-overrides/Logic/ClientHome.js`.
+
+Note the client sends `levelID = 17000000 + stageNumber` (17000049 = stage 49).
+
+## Symptom B: map opens but troops cannot be placed / game crashes
+The server answer to `AttackNpcMessage (14134)` must be message **24133** with this layout
+(read out of the client's `libg.so` by the Git12345Me fork):
+
+```
+INT  0                 passed time
+STR   village JSON     the npc map (the game wraps it in the usual 0x28-byte home object)
+      avatar           ClientAvatar of the attacker (army, spells, heroes)
+INT  0                 layout A: base int ...
+INT  levelID           ... then the npc data id (17xxxxxx)
+```
+Layout B (`INT levelID`, `BYTE 0`) is the older C# server's shape; switch with
+`config.json -> Npc.Layout = "B"`.
+
+Pitfalls found while testing:
+* Answering with 24113 + ClientHome wrapper opened the map but left the battle state
+  broken (troops could not be deployed).
+* `writeBoolean()` in this ByteStream is **bit-packed** (it writes one single bit/byte);
+  using it where the client reads an INT misaligns the rest of the packet and the client
+  dies with `SIGSEGV` inside `libg.so` (native, GLThread) on the next frame.
+
+## Step files
+Only `npc1.json ??? npc48.json` ship with ACS. Stages above 48 fall back to the tutorial
+map so the button always works; drop the real files in `Gamefiles/level/npcN.json` and
+they are picked up automatically (no code change, `Npcs.home` just reads the csv row).
+
+## Reinstalling the fix on another machine
+```bash
+sudo bash server/install-npc-campaign.sh "/root/ACS/Apexpowa Clash Server"
+```
