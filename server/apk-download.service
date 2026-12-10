@@ -1,0 +1,12 @@
+[Unit]
+Description=APK download HTTP server (port 80)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -m http.server 80 --directory /srv/dl
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
