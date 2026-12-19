@@ -19,3 +19,14 @@ print('config.json: Npc section set')
 PYEOF
 systemctl restart acs || true
 echo "NPC campaign installed into: $ACS"
+
+# ---- v2: troop bar fix -------------------------------------------------
+# 1) ClientAvatar override: NPC campaign map progress stars 3 -> 0 (the client
+#    hides the troop deploy bar when every stage looks already completed)
+cp "$HERE/acs-overrides/Logic/ClientAvatar.js" "$ACS/Logic/ClientAvatar.js"
+# 2) mark tutorial as finished (server forces 10 when != 35; client then shows
+#    the scripted tutorial UI in battles instead of the normal troop bar)
+cd "$ACS"
+node -e "const M=require('mongodb');M.MongoClient.connect('mongodb://127.0.0.1:27017').then(async c=>{await c.db('MagicDatabase').collection('players').updateMany({},{'$set':{tutorialSteps:35}});await c.close();console.log('tutorialSteps=35 OK')}).catch(e=>console.log('mongo skip:',e.message))"
+systemctl restart acs || true
+echo "NPC campaign v2 installed (troop bar fix included)"

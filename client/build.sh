@@ -22,7 +22,7 @@ python3 /root/acs-repo/client/patch_smali.py /root/v5_decoded/smali/
 
 echo "== [4/6] assemble dex =="
 cd /root
-javac -cp /root/apktool.jar /root/acs-repo/client/Asm.java
+javac -cp /root/apktool.jar -d /root /root/acs-repo/client/Asm.java
 java -Xmx600m -cp /root/apktool.jar:/root Asm /root/v5_decoded/smali /root/classes_patched.dex 19
 
 echo "== [5/6] rebuild APK =="
