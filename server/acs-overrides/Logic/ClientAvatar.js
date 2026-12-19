@@ -186,7 +186,7 @@ class ClientAvatar {
     {
       for (let i = 17000000; i < 17000050; i++) {
         self.writeInt(i)
-        self.writeInt(0)
+        self.writeInt(3)
       }
     }
     self.writeInt(0) //array 15, npc looted gold data
