@@ -36,10 +36,27 @@ Download page      --HTTP 80 -->   /srv/dl/*.apk (python http.server, systemd)
     ????????? TROUBLESHOOTING.md     # crash chain we hit and how each was fixed
 ```
 
+## Upstream source (git submodule)
+
+The full upstream [Apexpowa/ACS](https://github.com/Apexpowa/ACS) source lives in this repo in two places:
+
+- `server/ACS/` — the vendored copy with this repo's full debug instrumentation applied on top (this is what `setup-server.sh` installs).
+- `server/ACS-upstream/` — a git submodule pinned to the upstream commit the vendored copy is based on (`262706e`), carrying the complete upstream git history.
+
+The vendored copy was verified file-by-file against upstream `262706e` (185/185 files identical) before instrumentation.
+
+When upstream publishes new commits, pull them while keeping every debug line:
+
+```bash
+bash server/sync-upstream.sh
+```
+
+The script fetches the new upstream commit and 3-way-merges each changed server/proxy file (base = pinned upstream commit, ours = `server/ACS`, theirs = new upstream). Clean merges are written automatically, brand-new upstream files are added, and any file whose upstream changes overlap the instrumentation is left untouched with a `<file>.upstream-new` copy next to it for manual resolution. It then re-pins the submodule; review, run `node --check` on the merged files, commit and push.
+
 ## Quick start (server)
 
 ```bash
-git clone https://github.com/<you>/acs-private-server.git
+git clone --recursive https://github.com/<you>/acs-private-server.git
 cd acs-private-server
 sudo bash server/setup-server.sh
 ```
