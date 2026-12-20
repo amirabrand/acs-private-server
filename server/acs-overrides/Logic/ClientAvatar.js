@@ -1,7 +1,9 @@
 const LogicBase = require('./LogicBase')
+const Debug = require('../Utilities/Debug')
 
 class ClientAvatar {
   async encode (self, player) {
+    Debug.log(self.client, 'AVATAR', `avatar encode: lowID=${player.lowID} name="${player.name || ''}" inClan=${player.inClan}`)
     new LogicBase().encode(self)
 
     self.writeLong(player.highID, player.lowID) // HighID, LowID
@@ -14,6 +16,7 @@ class ClientAvatar {
         try {
           clan = await self.client.mongoose.getClanByID(self.client.player.clan.ClanHighID, self.client.player.clan.ClanLowID)
         } catch (e) {
+          Debug.error(self.client, 'avatar clan', e)
           console.error(e)
           clan = null
         }

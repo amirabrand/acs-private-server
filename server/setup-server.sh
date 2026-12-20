@@ -9,9 +9,16 @@ echo "deb [ signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.
 apt-get update -qq && apt-get install -y mongodb-org
 systemctl enable --now mongod
 
-# ACS source
+# ACS source - vendored in this repo at server/ACS (debug-instrumented).
+# Falls back to the upstream GitHub clone only if the vendored copy is missing.
 mkdir -p /root/ACS && cd /root/ACS
-[ -d ACS ] || git clone https://github.com/Apexpowa/ACS.git
+if [ -d "/root/acs-repo/server/ACS/Apexpowa Clash Server" ]; then
+  rm -rf ACS
+  mkdir -p ACS
+  cp -r "/root/acs-repo/server/ACS/." ACS/
+else
+  [ -d ACS ] || git clone https://github.com/Apexpowa/ACS.git
+fi
 cd ACS && npm install
 
 # services
@@ -27,3 +34,5 @@ systemctl daemon-reload
 systemctl enable --now apk-download
 
 echo "server ready - port 9339 (game), port 80 (downloads)"
+echo "debug: journalctl -u acs -f  |  debug options in config.json -> Server.DebugOptions"
+echo "debug: journalctl -u acs -f  |  debug options in config.json -> Server.DebugOptions"

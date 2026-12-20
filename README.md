@@ -82,3 +82,26 @@ https://github.com/Apexpowa/ACS
 * `adb logcat -d -b crash` ??? the Android client crash (`libg.so` SIGSEGV / apache-http)
 * `adb logcat -c && adb shell am start -n com.supercell.clashofclans/.GameApp`
 * `journalctl -u acs -f` ??? every packet/command the server receives
+
+## Debugging (full instrumentation)
+
+The complete upstream ACS source is now vendored at `server/ACS/` and fully
+debug-instrumented **without removing any of the original Apexpowa/ACS debug
+output** (all 93 original log lines kept). Added on top:
+
+- central logger `Utilities/Debug.js` (`[DBG] [PKT] [CMD] [DB ] [CRP] [ERR] [HEX]` tags, timestamps, streamer-mode aware)
+- per-packet flow logs with size/version, optional hex dumps (incoming + outgoing)
+- guarded RC4 decrypt / encode with clear errors instead of silent crashes
+- database op logs (players, clans, matchmaking), login/auth logs
+- logs in every gameplay command (26 commands) and every stateful client message
+- optional file logging (`Server.DebugOptions.LogToFile` -> `logs/acs-debug.log`)
+- same debug lines added to `acs-overrides/` copies so `install-npc-campaign.sh` does not wipe them
+- proxy: per-packet sizes (`C->S` / `S->C`) + optional hex dump via `ProxyDebugOptions`
+
+Options live in `config.json -> Server.DebugOptions` (all optional; see
+`server/config-server.json`). Full guide: **[docs/DEBUGGING.md](docs/DEBUGGING.md)**.
+
+```bash
+journalctl -u acs -f                 # live debug stream
+journalctl -u acs -f | grep '\[ERR\]'   # errors only
+```

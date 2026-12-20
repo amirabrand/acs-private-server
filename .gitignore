@@ -3,6 +3,7 @@
 *.jks
 *.keystore
 node_modules/
+logs/
 dist/
 build/
 __pycache__/n*.pycn

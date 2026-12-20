@@ -1,0 +1,10 @@
+{
+    "ProxyPort": 9339,
+    "ProxyDebugOptions": {
+        "LogSizes": true,
+        "HexDump": false,
+        "HexDumpBytes": 64
+    },
+    "ServerIP": "127.0.0.1",
+    "ServerPort": 9338
+}

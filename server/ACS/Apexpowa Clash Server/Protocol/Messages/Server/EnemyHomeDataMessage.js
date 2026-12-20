@@ -1,0 +1,33 @@
+const PiranhaMessage = require('../../PiranhaMessage')
+const ClientHome = require('../../../Logic/ClientHome')
+const ClientAvatar = require('../../../Logic/ClientAvatar')
+
+const Debug = require('../../../Utilities/Debug')
+
+class EnemyHomeDataMessage extends PiranhaMessage {
+  constructor (client, enemy) {
+    super()
+    this.id = 24107
+    this.client = client
+    this.version = 1
+    this.enemy = enemy
+  }
+
+  async encode () {
+    Debug.log(this.client, 'MATCH', `enemy home sent: lowID=${this.enemy.lowID} name="${this.enemy.name || ''}" trophies=${this.enemy.trophies}`)
+    this.writeInt(10)
+
+    // Someone
+    {
+      new ClientHome().encode(this, this.enemy, 0)
+      await new ClientAvatar().encode(this, this.enemy)
+    }
+
+    await new ClientAvatar().encode(this, this.client.player)
+
+    this.writeInt(3)
+    this.writeByte(0) // NpcID
+  }
+}
+
+module.exports = EnemyHomeDataMessage

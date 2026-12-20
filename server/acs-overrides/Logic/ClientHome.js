@@ -1,5 +1,6 @@
 const fs = require('fs')
 const LogicBase = require('./LogicBase')
+const Debug = require('../Utilities/Debug')
 
 const startingHome = JSON.parse(fs.readFileSync('Gamefiles/level/starting_home.json', 'utf8'))
 const goblinHome = JSON.parse(fs.readFileSync('Gamefiles/level/tutorial_npc.json', 'utf8'))
@@ -17,13 +18,16 @@ class ClientHome {
           player.village = JSON.stringify(startingHome)
           self.writeString(player.village)
           player.markModified('village') // HomeJSON
+          Debug.log(self.client, 'HOME', `new village created for lowID=${player.lowID}`)
         }
         else {
           self.writeString(player.village) // HomeJSON
+          Debug.log(self.client, 'HOME', `village loaded for lowID=${player.lowID}`)
         }
         if (player.highID === self.client.player.highID && player.lowID === self.client.player.lowID) {
           const shieldDurationSeconds = Math.max(0, Math.floor(((player.shieldDurationSeconds || 0) - Date.now()) / 1000))
           self.writeInt(shieldDurationSeconds) // ShieldDurationSeconds
+          Debug.log(self.client, 'HOME', `shield remaining: ${shieldDurationSeconds}s`)
           player.markModified('shieldDurationSeconds')
           player.save()
         } else {
