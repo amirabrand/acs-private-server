@@ -20,6 +20,7 @@ function load () {
     const col = n => head.indexOf(n)
     for (const line of lines.slice(2)) {
       const cells = split(line)
+      if (!cells[col('Name')]) continue // skip blank separator rows so npcId index stays aligned
       rows.push({ name: cells[col('Name')], map: cells[col('MapInstanceName')], levelFile: cells[col('LevelFile')], gold: Number(cells[col('Gold')]) || 0, elixir: Number(cells[col('Elixir')]) || 0 })
     }
   } catch (e) { console.log('[Npc] npcs.csv not loaded:', e.message) }
